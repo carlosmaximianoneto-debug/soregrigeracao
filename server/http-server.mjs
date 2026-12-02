@@ -31,7 +31,7 @@ const SECURITY_HEADERS = Object.freeze({ 'X-Content-Type-Options': 'nosniff', 'X
 // Uma única ação: entrar no grupo. Quando o grupo lotar, troque só GROUP_INVITE.
 // Grupo atual: Só Refrigeração Promoções #8 (G8).
 export const GROUP_INVITE = 'https://chat.whatsapp.com/Hwnf3PvtVqBBLRtRcc1meD';
-export const GROUP_REDIRECT_SECONDS = 5;
+export const GROUP_REDIRECT_SECONDS = 1;
 const GROUP_TOOLS = Object.freeze([
   [26, 'Manifold'], [775, 'Bomba de vácuo'], [3314, 'Flangeador'], [3625, 'Vacuômetro'], [856, 'Cortador de tubo'],
 ]);
