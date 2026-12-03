@@ -31,7 +31,8 @@ const SECURITY_HEADERS = Object.freeze({ 'X-Content-Type-Options': 'nosniff', 'X
 // Uma única ação: entrar no grupo. Quando o grupo lotar, troque só GROUP_INVITE.
 // Grupo atual: Só Refrigeração Promoções #8 (G8).
 export const GROUP_INVITE = 'https://chat.whatsapp.com/Hwnf3PvtVqBBLRtRcc1meD';
-export const GROUP_REDIRECT_SECONDS = 1;
+// 0 = abre o convite assim que a pagina carrega; o botao verde fica como plano B.
+export const GROUP_REDIRECT_SECONDS = 0;
 const GROUP_TOOLS = Object.freeze([
   [26, 'Manifold'], [775, 'Bomba de vácuo'], [3314, 'Flangeador'], [3625, 'Vacuômetro'], [856, 'Cortador de tubo'],
 ]);
@@ -84,6 +85,7 @@ function go(){if(done)return;done=true;clearInterval(timer);track();remember();s
 btn.addEventListener('click',()=>{done=true;clearInterval(timer);track();remember();});
 let seen=false;try{seen=sessionStorage.getItem(KEY)==='1'}catch(e){}
 if(seen){manual('N\\u00e3o abriu? Toque no bot\\u00e3o verde para entrar.');}
+else if(SECONDS<=0){go();setTimeout(()=>{if(!document.hidden)manual('N\\u00e3o abriu? Toque no bot\\u00e3o verde para entrar.');},2500);}
 else{requestAnimationFrame(()=>{fill.style.transition='width '+SECONDS+'s linear';fill.style.width='100%';});
 timer=setInterval(()=>{left--;if(left<=0){num.textContent='0';go();return;}num.textContent=String(left);status.textContent='Abrindo o grupo em '+left+' s\\u2026';},1000);}
 addEventListener('pageshow',e=>{if(e.persisted){done=false;manual('N\\u00e3o abriu? Toque no bot\\u00e3o verde para entrar.');}});
@@ -119,8 +121,8 @@ ${GROUP_TOOLS.map(([id, name], i) => `<li><img src="${toolImage(id, 240)}" alt="
 <p class="proof"><strong>+6 mil</strong><span>técnicos e instaladores já recebem as ofertas nos nossos grupos.</span></p>
 </main>
 <div class="cta">
-<a class="btn" id="join" href="${GROUP_INVITE}" rel="noopener"><span class="fill" id="fill"></span>${WA_ICON}<span class="t">Entrar no grupo</span><span class="n" id="n" aria-hidden="true">${GROUP_REDIRECT_SECONDS}</span></a>
-<p class="status" id="status" aria-live="polite">Abrindo o grupo em ${GROUP_REDIRECT_SECONDS} s…</p>
+<a class="btn" id="join" href="${GROUP_INVITE}" rel="noopener"><span class="fill" id="fill"></span>${WA_ICON}<span class="t">Entrar no grupo</span><span class="n" id="n" aria-hidden="true">${GROUP_REDIRECT_SECONDS > 0 ? GROUP_REDIRECT_SECONDS : '→'}</span></a>
+<p class="status" id="status" aria-live="polite">${GROUP_REDIRECT_SECONDS > 0 ? `Abrindo o grupo em ${GROUP_REDIRECT_SECONDS} s…` : 'Abrindo o WhatsApp…'}</p>
 </div>
 <p class="legal">Links de afiliado do Mercado Livre. Os preços podem mudar. CMN DIGITAL · <a href="/privacidade/" style="color:inherit">Privacidade</a></p>
 <script>${GROUPS_SCRIPT}</script>
