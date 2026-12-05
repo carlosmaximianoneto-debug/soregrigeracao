@@ -83,6 +83,7 @@ h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;text
 .legal{max-width:460px;margin:0 auto;padding:2px 20px 18px;font-size:11px;line-height:1.6;color:var(--muted);text-align:center}
 @media (max-height:700px){.g{padding-top:12px}.tag{margin-top:14px}h1{font-size:clamp(32px,9.5vw,40px)}.lead{font-size:14px}.toolshead{margin-top:16px}.tools .ph,.tools img{height:112px}}
 @media (min-height:800px){.g{padding-top:26px}.tag{margin-top:30px}}
+@media (max-width:360px){.g{padding-left:16px;padding-right:16px}.tools{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;scroll-padding-inline:16px}.cta{padding-left:16px;padding-right:16px}.btn{gap:10px;padding-left:14px;font-size:16px}.btn .x{display:none}.btn .n{width:36px;height:36px}.toolshead small{display:none}.tools li{flex-basis:146px}.tools img{width:146px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}`;
 
 const GROUPS_SCRIPT = `(()=>{'use strict';
@@ -122,6 +123,7 @@ export const GROUPS_PAGE_HTML = `<!doctype html><html lang="pt-BR"><head><meta c
 <meta property="og:image" content="https://sorefrigeracao.com/assets/compartilhamento.png">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://chat.whatsapp.com">
+${GROUP_TOOLS.slice(0, 2).map(([id]) => `<link rel="preload" as="image" href="${toolImage(id, 320)}" fetchpriority="high">`).join('')}
 ${fontHead()}<style>${GROUPS_CSS}</style></head>
 <body>
 <main class="g">
@@ -134,13 +136,13 @@ ${fontHead()}<style>${GROUPS_CSS}</style></head>
 ${GROUP_TOOLS.map(([id, kind, model], i) => `<li><span class="ph"><img src="${toolImage(id, 320)}" alt="${kind} ${model}" width="158" height="132" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></span><span class="cap"><span class="k">${kind}</span><span class="m">${model}</span></span></li>`).join('')}
 </ul>
 <ul class="why">
-<li>${CHECK}<span><b>Só refrigeração e ar-condicionado.</b> Nada de oferta aleatória.</span></li>
+<li>${CHECK}<span><b>Só ferramenta de refrigeração.</b> Nada de oferta aleatória.</span></li>
 <li>${CHECK}<span><b>Cupons conferidos</b> antes de chegar ao grupo.</span></li>
 <li>${CHECK}<span><b>Grátis.</b> Silencie ou saia quando quiser.</span></li>
 </ul>
 </main>
 <div class="cta">
-<a class="btn" id="join" href="${GROUP_INVITE}" rel="noopener"><span class="fill" id="fill"></span>${WA_ICON}<span class="t">Entrar no grupo grátis</span><span class="n" id="n" aria-hidden="true">${GROUP_REDIRECT_SECONDS > 0 ? GROUP_REDIRECT_SECONDS : '→'}</span></a>
+<a class="btn" id="join" href="${GROUP_INVITE}" rel="noopener"><span class="fill" id="fill"></span>${WA_ICON}<span class="t">Entrar no grupo<span class="x"> grátis</span></span><span class="n" id="n" aria-hidden="true">${GROUP_REDIRECT_SECONDS > 0 ? GROUP_REDIRECT_SECONDS : '→'}</span></a>
 <p class="status" id="status">${GROUP_REDIRECT_SECONDS > 0 ? `O grupo abre sozinho em ${GROUP_REDIRECT_SECONDS} s` : 'Abrindo o WhatsApp…'}</p>
 </div>
 <p class="legal">Links de afiliado do Mercado Livre. Os preços podem mudar. CMN DIGITAL · <a href="/privacidade/" style="color:inherit">Privacidade</a></p>
