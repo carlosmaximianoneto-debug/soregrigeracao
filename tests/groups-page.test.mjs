@@ -18,9 +18,9 @@ async function start(t) {
   return `http://127.0.0.1:${server.address().port}`;
 }
 
-test('a página /grupos aponta para um convite válido com redirecionamento rápido', () => {
+test('a página /grupos aponta para um convite válido e abre sozinha em até 30 s', () => {
   assert.match(GROUP_INVITE, /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{20,24}$/);
-  assert.ok(GROUP_REDIRECT_SECONDS >= 0 && GROUP_REDIRECT_SECONDS <= 10);
+  assert.ok(GROUP_REDIRECT_SECONDS >= 0 && GROUP_REDIRECT_SECONDS <= 30);
   assert.ok(GROUPS_PAGE_HTML.includes(`href="${GROUP_INVITE}"`), 'o botão funciona sem JavaScript');
   assert.match(GROUPS_PAGE_HTML, /name="viewport"[^>]*width=device-width/);
   assert.match(GROUPS_PAGE_HTML, /noindex/);

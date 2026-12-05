@@ -31,10 +31,16 @@ const SECURITY_HEADERS = Object.freeze({ 'X-Content-Type-Options': 'nosniff', 'X
 // Uma única ação: entrar no grupo. Quando o grupo lotar, troque só GROUP_INVITE.
 // Grupo atual: Só Refrigeração Promoções #8 (G8).
 export const GROUP_INVITE = 'https://chat.whatsapp.com/Hwnf3PvtVqBBLRtRcc1meD';
-// 0 = abre o convite assim que a pagina carrega; o botao verde fica como plano B.
-export const GROUP_REDIRECT_SECONDS = 0;
+// Segundos até abrir o convite sozinho (0 = na hora). O botão verde entra antes, a qualquer momento.
+// 30 s a pedido do Carlos em 05/12: dá tempo de ver as ofertas antes de ir para o WhatsApp.
+export const GROUP_REDIRECT_SECONDS = 30;
+// Ferramentas boas e de marca conhecida (nada de bomba barata): id do produto no catálogo e nome curto.
 const GROUP_TOOLS = Object.freeze([
-  [26, 'Manifold'], [775, 'Bomba de vácuo'], [3314, 'Flangeador'], [3625, 'Vacuômetro'], [856, 'Cortador de tubo'],
+  [746, 'Bomba de vácuo Wipcool a bateria'], [2558, 'Serra copo diamantada Braskoki 65 mm'],
+  [116341, 'Manifold digital Testo 558s'], [2196, 'Bomba de vácuo Bravo anti-faísca'],
+  [288, 'Vacuômetro digital Testo 552'], [2190, 'Serra copo Cortag 65 mm'],
+  [364, 'Bomba de vácuo Suryha 12 CFM'], [2954, 'Flangeador elétrico Hiatsu'],
+  [599, 'Manifold Elitech MS-4000'], [3184, 'Alicate amperímetro Minipa'],
 ]);
 const toolImage = (id, width) => '/.netlify/images?url=' + encodeURIComponent(
   `https://xlwiwxaghbkdwbtwagwo.supabase.co/storage/v1/object/public/imagens/produto_${id}.jpg`)
@@ -53,9 +59,11 @@ a{-webkit-tap-highlight-color:transparent}svg{display:block}
 h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(38px,11vw,50px);line-height:.98;letter-spacing:-.01em;margin:14px 0 0}h1 span{color:var(--ice)}
 .lead{font-size:15px;line-height:1.55;color:#c3d3d6;margin:14px 0 0}
 .tools{list-style:none;margin:22px -20px 0;padding:2px 20px 6px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none}.tools::-webkit-scrollbar{display:none}
-.tools li{flex:0 0 112px;scroll-snap-align:start;background:#fff;border-radius:12px;overflow:hidden;color:var(--navy)}
-.tools img{width:112px;height:96px;object-fit:contain;padding:10px;display:block}
-.tools span{display:block;padding:7px 8px 9px;font-size:11.5px;font-weight:700;text-align:center;background:#e8eee9;line-height:1.2}
+.tools li{flex:0 0 148px;scroll-snap-align:start;background:#fff;border-radius:12px;overflow:hidden;color:var(--navy)}
+.tools img{width:148px;height:128px;object-fit:contain;padding:10px;display:block}
+.toolshead{margin:24px 0 0;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--copper)}
+.toolshead+.tools{margin-top:10px}
+.tools span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 8px;font-size:12px;font-weight:700;text-align:center;background:#e8eee9;line-height:1.2}
 .why{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:11px}
 .why li{display:flex;gap:11px;align-items:flex-start;font-size:14px;line-height:1.45;color:#dce7e8}
 .why b{color:#fff}.why svg{width:20px;height:20px;flex-shrink:0;margin-top:1px;color:var(--green)}
@@ -87,7 +95,13 @@ let seen=false;try{seen=sessionStorage.getItem(KEY)==='1'}catch(e){}
 if(seen){manual('N\\u00e3o abriu? Toque no bot\\u00e3o verde para entrar.');}
 else if(SECONDS<=0){go();setTimeout(()=>{if(!document.hidden)manual('N\\u00e3o abriu? Toque no bot\\u00e3o verde para entrar.');},2500);}
 else{requestAnimationFrame(()=>{fill.style.transition='width '+SECONDS+'s linear';fill.style.width='100%';});
-timer=setInterval(()=>{left--;if(left<=0){num.textContent='0';go();return;}num.textContent=String(left);status.textContent='Abrindo o grupo em '+left+' s\\u2026';},1000);}
+timer=setInterval(()=>{left--;if(left<=0){num.textContent='0';go();return;}num.textContent=String(left);status.textContent='Abrindo o grupo em '+left+' s\\u2026 ou toque no bot\\u00e3o.';},1000);}
+// Vitrine passa sozinha enquanto conta; para quando a pessoa mexe nela.
+const list=document.querySelector('.tools');let roll=0;
+if(list&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const stop=()=>clearInterval(roll);
+roll=setInterval(()=>{const card=list.querySelector('li');if(!card)return;const step=card.getBoundingClientRect().width+10;
+list.scrollTo({left:list.scrollLeft+step>=list.scrollWidth-list.clientWidth+2?0:list.scrollLeft+step,behavior:'smooth'});},2600);
+['pointerdown','touchstart','wheel'].forEach(t=>list.addEventListener(t,stop,{passive:true,once:true}));}
 addEventListener('pageshow',e=>{if(e.persisted){done=false;manual('N\\u00e3o abriu? Toque no bot\\u00e3o verde para entrar.');}});
 })();`;
 
@@ -97,7 +111,7 @@ export const GROUPS_PAGE_HTML = `<!doctype html><html lang="pt-BR"><head><meta c
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#10232d"><meta name="robots" content="noindex,nofollow">
 <title>Grupo de ofertas para refrigerista | Só Refrigeração</title>
-<meta name="description" content="Grupo grátis no WhatsApp com ofertas de ferramentas para refrigerista: manifold, bomba de vácuo, flangeador e mais.">
+<meta name="description" content="Grupo grátis no WhatsApp com ofertas de ferramentas boas para refrigerista: bomba de vácuo, serra copo, manifold digital, vacuômetro e mais.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://sorefrigeracao.com/grupos">
 <meta property="og:title" content="Grupo grátis de ofertas para refrigerista"><meta property="og:description" content="Ofertas de ferramentas de refrigeração todo dia no seu WhatsApp.">
 <meta property="og:image" content="https://sorefrigeracao.com/assets/compartilhamento.png">
@@ -109,9 +123,10 @@ ${fontHead()}<style>${GROUPS_CSS}</style></head>
 <header class="top">${LOGO}<span>SÓ REFRIGERAÇÃO</span></header>
 <p class="tag"><span class="dot"></span>GRUPO GRÁTIS NO WHATSAPP</p>
 <h1>Ofertas para<br><span>refrigerista</span><br>todo dia.</h1>
-<p class="lead">A gente garimpa ferramentas de refrigeração com preço baixo no Mercado Livre e manda direto no seu WhatsApp. Você só escolhe.</p>
+<p class="lead">Bomba de vácuo, serra copo, manifold digital: a gente garimpa ferramenta de marca boa com preço baixo no Mercado Livre e manda direto no seu WhatsApp. Você só escolhe.</p>
+<p class="toolshead">O tipo de oferta que chega no grupo</p>
 <ul class="tools" aria-label="Exemplos de ferramentas que aparecem no grupo">
-${GROUP_TOOLS.map(([id, name], i) => `<li><img src="${toolImage(id, 240)}" alt="${name}" width="112" height="96" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"><span>${name}</span></li>`).join('')}
+${GROUP_TOOLS.map(([id, name], i) => `<li><img src="${toolImage(id, 300)}" alt="${name}" width="148" height="128" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"><span>${name}</span></li>`).join('')}
 </ul>
 <ul class="why">
 <li>${CHECK}<span><b>Só ferramentas de refrigeração e ar-condicionado.</b> Nada de oferta aleatória.</span></li>
@@ -122,7 +137,7 @@ ${GROUP_TOOLS.map(([id, name], i) => `<li><img src="${toolImage(id, 240)}" alt="
 </main>
 <div class="cta">
 <a class="btn" id="join" href="${GROUP_INVITE}" rel="noopener"><span class="fill" id="fill"></span>${WA_ICON}<span class="t">Entrar no grupo</span><span class="n" id="n" aria-hidden="true">${GROUP_REDIRECT_SECONDS > 0 ? GROUP_REDIRECT_SECONDS : '→'}</span></a>
-<p class="status" id="status" aria-live="polite">${GROUP_REDIRECT_SECONDS > 0 ? `Abrindo o grupo em ${GROUP_REDIRECT_SECONDS} s…` : 'Abrindo o WhatsApp…'}</p>
+<p class="status" id="status" aria-live="polite">${GROUP_REDIRECT_SECONDS > 0 ? `Abrindo o grupo em ${GROUP_REDIRECT_SECONDS} s… ou toque no botão.` : 'Abrindo o WhatsApp…'}</p>
 </div>
 <p class="legal">Links de afiliado do Mercado Livre. Os preços podem mudar. CMN DIGITAL · <a href="/privacidade/" style="color:inherit">Privacidade</a></p>
 <script>${GROUPS_SCRIPT}</script>
