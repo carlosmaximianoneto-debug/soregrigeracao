@@ -65,7 +65,7 @@ h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;text
 .toolshead small{font-size:11px;letter-spacing:.02em;text-transform:none;font-weight:600;color:var(--muted)}
 .tools{list-style:none;margin:10px -20px 0;padding:4px 20px 10px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tools::-webkit-scrollbar{display:none}
 .tools li{flex:0 0 158px;scroll-snap-align:start;background:#fff;border-radius:16px;overflow:hidden;color:var(--navy);box-shadow:0 8px 22px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.06)}
-.tools .ph{display:block;height:132px;background:linear-gradient(180deg,#fff 0,#f1f5f4 100%)}
+.tools .ph{display:block;height:132px;background:#fff}
 .tools img{width:158px;height:132px;object-fit:contain;padding:12px;display:block}
 .tools .cap{display:block;padding:9px 11px 12px;border-top:1px solid #e6ecea}
 .tools .k{display:block;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#b5652f}
@@ -133,7 +133,7 @@ ${fontHead()}<style>${GROUPS_CSS}</style></head>
 <p class="lead">Ferramenta de marca boa com preço baixo, garimpada no Mercado Livre e enviada no seu WhatsApp.</p>
 <p class="toolshead">O que chega no grupo<small>deslize para ver mais</small></p>
 <ul class="tools" aria-label="Exemplos de ferramentas que aparecem no grupo">
-${GROUP_TOOLS.map(([id, kind, model], i) => `<li><span class="ph"><img src="${toolImage(id, 320)}" alt="${kind} ${model}" width="158" height="132" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></span><span class="cap"><span class="k">${kind}</span><span class="m">${model}</span></span></li>`).join('')}
+${GROUP_TOOLS.map(([id, kind, model], i) => `<li><span class="ph"><img src="${toolImage(id, 320)}" alt="${kind} ${model}" width="158" height="132" ${i < 2 ? 'fetchpriority="high"' : 'loading="eager"'} decoding="async"></span><span class="cap"><span class="k">${kind}</span><span class="m">${model}</span></span></li>`).join('')}
 </ul>
 <ul class="why">
 <li>${CHECK}<span><b>Só ferramenta de refrigeração.</b> Nada de oferta aleatória.</span></li>
