@@ -1,6 +1,9 @@
 (() => {
   'use strict';
+  // Fotos ficam na VPS (/midia/imagens/). O endereco antigo segue aceito para paginas em cache e rollback.
   const publicStorage = 'https://xlwiwxaghbkdwbtwagwo.supabase.co';
+  const ownImage = source => source.origin === 'https://sorefrigeracao.com' && source.pathname.startsWith('/midia/imagens/')
+    || source.origin === publicStorage && source.pathname.startsWith('/storage/v1/object/public/imagens/');
   const publishedHost = /^(?:(?:www\.)?sorefrigeracao\.com|(?:[a-z0-9-]+--)?sorefrigeracao\.netlify\.app)$/;
 
   // Originals remain in the feed for a one-time fallback if the image CDN fails.
@@ -12,7 +15,7 @@
     if (!['netlify', 'vps'].includes(window.REFRI_CATALOGUE.imageProvider || 'netlify')) return original;
     try {
       const source = new URL(original);
-      const allowed = source.origin === publicStorage && source.pathname.startsWith('/storage/v1/object/public/imagens/')
+      const allowed = ownImage(source)
         || source.origin === 'https://http2.mlstatic.com';
       if (!allowed || source.username || source.password) return original;
       const requested = Number(width);
@@ -32,7 +35,7 @@
       if (image?.tagName !== 'IMG' || image.dataset.catalogueFallback !== 'true' || image.dataset.originalRetried === 'true') return;
       try {
         const original = new URL(image.dataset.original);
-        const allowed = original.origin === publicStorage && original.pathname.startsWith('/storage/v1/object/public/imagens/')
+        const allowed = ownImage(original)
           || original.origin === 'https://http2.mlstatic.com';
         if (!allowed || original.username || original.password) return;
         image.dataset.originalRetried = 'true';

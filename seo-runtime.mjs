@@ -34,10 +34,11 @@ function imageAttributes(original, detail = false) {
   if (!options.production) return unchanged;
   // Match the bounded public-image service. Other sources remain direct images;
   // no unknown host, bucket, encoded path or image format enters the proxy.
-  const match = /^https:\/\/(xlwiwxaghbkdwbtwagwo\.supabase\.co|http2\.mlstatic\.com)(\/[^?#]*)(\?[^#]*)?$/.exec(original);
+  const match = /^https:\/\/(sorefrigeracao\.com|xlwiwxaghbkdwbtwagwo\.supabase\.co|http2\.mlstatic\.com)(\/[^?#]*)(\?[^#]*)?$/.exec(original);
   if (!match || original.length > 2048 || /[\s\\\u0000-\u001f\u007f]/.test(original)) return unchanged;
   const pathname = match[2], source = new URL(original);
   if (!/^\/[a-z0-9_/.\-]+\.(?:jpe?g|png|webp)$/i.test(pathname) || pathname.includes('//') || pathname.split('/').some(part => part === '.' || part === '..')) return unchanged;
+  if (source.hostname === 'sorefrigeracao.com' && !pathname.startsWith('/midia/imagens/')) return unchanged;
   if (source.hostname === 'xlwiwxaghbkdwbtwagwo.supabase.co' && !pathname.startsWith('/storage/v1/object/public/imagens/')) return unchanged;
   if (source.search.length > 512 || source.searchParams.size > 8) return unchanged;
   const image = width => '/.netlify/images?' + new URLSearchParams({ url: original, w: String(width), q: '75', fm: 'webp', fit: 'contain' });
@@ -53,8 +54,8 @@ const safeURL = (value, { local = false, image = false } = {}) => {
     const parsed = new URL(value);
     if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port || parsed.hash) return '';
     if (image) {
-      const approvedStorage = parsed.hostname === 'xlwiwxaghbkdwbtwagwo.supabase.co'
-        && parsed.pathname.startsWith('/storage/v1/object/public/imagens/');
+      const approvedStorage = parsed.hostname === 'sorefrigeracao.com' && parsed.pathname.startsWith('/midia/imagens/')
+        || parsed.hostname === 'xlwiwxaghbkdwbtwagwo.supabase.co' && parsed.pathname.startsWith('/storage/v1/object/public/imagens/');
       const approvedMarketplaceImage = /(^|\.)mlstatic\.com$/.test(parsed.hostname);
       return (approvedStorage || approvedMarketplaceImage) && /\.(?:jpe?g|png|webp)$/i.test(parsed.pathname) ? parsed.href : '';
     }

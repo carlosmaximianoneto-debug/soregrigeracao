@@ -27,7 +27,7 @@ for (const context of ['production', 'deploy-preview', 'local-preview', 'vps-pro
       assert.equal(serverOptions.invitationURL, invitationContract(source), 'SEO pages follow the managed group invitation');
       assert.ok(result.publicFiles.includes('catalogue-images.js'));
       assert.ok(html.indexOf('src="catalogue-images.js"') < html.indexOf('src="catalogue.js"'));
-      assert.match(head, /rel="preconnect" href="https:\/\/xlwiwxaghbkdwbtwagwo\.supabase\.co" crossorigin/);
+      assert.match(head, /rel="preconnect" href="https:\/\/sorefrigeracao\.com" crossorigin/);
       const earlySource = head.match(/<script id="catalogue-preload-script">([\s\S]*?)<\/script>/)?.[1];
       assert.equal(typeof earlySource, 'string');
       assert.ok(head.indexOf('id="catalogue-preload-script"') < head.indexOf('rel="stylesheet"'));

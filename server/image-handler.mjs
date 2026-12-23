@@ -6,6 +6,9 @@ const MAX_CACHE_BYTES = 24 * 1024 * 1024;
 const MIME_FORMAT = Object.freeze({'image/jpeg':'jpeg','image/png':'png','image/webp':'webp'});
 const STORAGE_HOST = 'xlwiwxaghbkdwbtwagwo.supabase.co';
 const STORAGE_PATH = '/storage/v1/object/public/imagens/';
+// As fotos moram na VPS. URL antiga do Supabase (pagina em cache, Google) e lida do mesmo lugar.
+const MEDIA_HOST = 'sorefrigeracao.com';
+const MEDIA_PATH = '/midia/imagens/';
 const PARAMETERS = new Set(['url','w','q','fm','fit']);
 const FAILURES = Object.freeze({400:'Invalid image request.',404:'Not found.',405:'Method not allowed.',413:'Image exceeds limits.',429:'Image service busy.',502:'Image unavailable.',504:'Image processing timed out.'});
 
@@ -40,13 +43,15 @@ function imageRequest(request) {
   const original=params.get('url');
   // Validate the raw authority and path before URL normalization. No credentials,
   // explicit ports, encoded paths, dot segments, fragments or URL-like filenames.
-  const match=/^https:\/\/(xlwiwxaghbkdwbtwagwo\.supabase\.co|http2\.mlstatic\.com)(\/[^?#]*)(\?[^#]*)?$/i.exec(original);
+  const match=/^https:\/\/(sorefrigeracao\.com|xlwiwxaghbkdwbtwagwo\.supabase\.co|http2\.mlstatic\.com)(\/[^?#]*)(\?[^#]*)?$/i.exec(original);
   if(!match||original.length>2048||/[\s\\\u0000-\u001f\u007f]/.test(original))throw new ImageFailure(400);
   const pathname=match[2];
   if(!/^\/[a-z0-9_/.\-]+\.(?:jpe?g|png|webp)$/i.test(pathname)||pathname.includes('//')||pathname.split('/').some(part=>part==='.'||part==='..'))throw new ImageFailure(400);
   const source=new URL(original);
   if(source.hostname===STORAGE_HOST&&!pathname.startsWith(STORAGE_PATH))throw new ImageFailure(400);
+  if(source.hostname===MEDIA_HOST&&!pathname.startsWith(MEDIA_PATH))throw new ImageFailure(400);
   if(source.search.length>512||source.searchParams.size>8)throw new ImageFailure(400);
+  if(source.hostname===STORAGE_HOST){source.hostname=MEDIA_HOST;source.pathname=MEDIA_PATH+pathname.slice(STORAGE_PATH.length);}
   return {source:source.href,width,key:`${source.href}\n${width}`};
 }
 function magicFormat(bytes) {

@@ -6,7 +6,7 @@ import { BLOG_COVER_FILES } from '../blog/covers.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE_URL = 'https://sorefrigeracao.com';
-export const CATALOGUE_URL = 'https://xlwiwxaghbkdwbtwagwo.supabase.co/storage/v1/object/public/refri-catalogue/catalogue.json';
+export const CATALOGUE_URL = 'https://sorefrigeracao.com/midia/refri-catalogue/catalogue.json';
 export const PUBLIC_FILES = Object.freeze([
   ...BLOG_COVER_FILES, ...FONT_FILES,
   'index.html', 'site-clicks.js', 'blog-clicks.js', 'blog.css', 'privacidade/index.html', 'nova-senha/index.html', 'styles.css', 'mobile-refinements.css', 'carousel.css',

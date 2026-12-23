@@ -8,7 +8,7 @@ import { createVpsServer } from './http-server.mjs';
 import { createImageHandler } from './image-handler.mjs';
 
 const SITE_URL = 'https://sorefrigeracao.com';
-const SNAPSHOT_URL = 'https://xlwiwxaghbkdwbtwagwo.supabase.co/storage/v1/object/public/refri-catalogue/catalogue.json';
+const SNAPSHOT_URL = 'https://sorefrigeracao.com/midia/refri-catalogue/catalogue.json';
 
 async function main() {
   // These inputs are generated from the reviewed release, never from requests.

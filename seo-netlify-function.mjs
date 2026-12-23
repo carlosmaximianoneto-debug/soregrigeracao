@@ -18,7 +18,8 @@ function allowed(value, image = false) {
     if (url.protocol !== 'https:' || url.username || url.password || url.port || url.hash) return false;
     if (!image) return /(^|\.)(?:meli\.la|mercadolivre\.com\.br|mercadolibre\.com)$/.test(url.hostname);
     return /\.(?:jpe?g|png|webp)$/i.test(url.pathname) && (
-      (url.hostname === 'xlwiwxaghbkdwbtwagwo.supabase.co' && url.pathname.startsWith('/storage/v1/object/public/imagens/'))
+      (url.hostname === 'sorefrigeracao.com' && url.pathname.startsWith('/midia/imagens/'))
+      || (url.hostname === 'xlwiwxaghbkdwbtwagwo.supabase.co' && url.pathname.startsWith('/storage/v1/object/public/imagens/'))
       || /(^|\.)mlstatic\.com$/.test(url.hostname));
   } catch { return false; }
 }

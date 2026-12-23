@@ -7,7 +7,8 @@ import vm from 'node:vm';
 import sharp from 'sharp';
 import { buildSite, PUBLIC_FILES } from '../scripts/build-site.mjs';
 
-const storage = 'https://xlwiwxaghbkdwbtwagwo.supabase.co/storage/v1/object/public/imagens/';
+const storage = 'https://sorefrigeracao.com/midia/imagens/';
+const legacyStorage = 'https://xlwiwxaghbkdwbtwagwo.supabase.co/storage/v1/object/public/imagens/';
 const photo = `${storage}produto_2768.jpg`;
 const jpeg = await sharp({ create:{ width:800, height:400, channels:3, background:'#d28024' } }).jpeg().toBuffer();
 const request = (source = photo, width = 400, extra = {}) => new Request(`https://sorefrigeracao.com/.netlify/images?${new URLSearchParams({url:source,w:String(width),q:'75',fm:'webp',fit:'contain',...extra})}`);
@@ -41,6 +42,16 @@ test('VPS transforms real raster bytes to a contained WebP and strips source met
   assert.equal(captured.options.credentials,'omit');
   assert.equal(captured.options.referrerPolicy,'no-referrer');
   assert.equal(new Headers(captured.options.headers).get('authorization'),null);
+});
+
+test('legacy Supabase photo URLs are read from the VPS and never from Supabase', async () => {
+  const fetched=[];
+  const image=await handler({fetchImpl:async url=>{fetched.push(url);return upstream();}});
+  assert.equal((await image(request(`${legacyStorage}produto_2768.jpg`))).status,200);
+  assert.deepEqual(fetched,[photo]);
+  for(const source of ['https://sorefrigeracao.com/midia/refri-catalogue/a.jpg','https://sorefrigeracao.com/midia/imagens/../a.jpg','https://sorefrigeracao.com/a.jpg','https://www.sorefrigeracao.com/midia/imagens/a.jpg',
+    legacyStorage+'../private/a.jpg',legacyStorage.replace('/imagens/','/private/')+'a.jpg']) assert.equal((await image(request(source))).status,400,source);
+  assert.equal(fetched.length,1);
 });
 
 test('only exact public image origins and paths can be fetched; unsafe URLs never reach upstream', async () => {

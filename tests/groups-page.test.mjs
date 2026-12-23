@@ -29,7 +29,7 @@ test('a página /grupos aponta para um convite válido e abre sozinha em até 30
     const url = new URL(src[1].replaceAll('&amp;', '&'), 'https://sorefrigeracao.com');
     assert.equal(url.pathname, '/.netlify/images');
     assert.deepEqual([...url.searchParams.keys()].sort(), ['fit', 'fm', 'q', 'url', 'w']);
-    assert.match(url.searchParams.get('url'), /^https:\/\/xlwiwxaghbkdwbtwagwo\.supabase\.co\/storage\/v1\/object\/public\/imagens\/produto_\d+\.jpg$/);
+    assert.match(url.searchParams.get('url'), /^https:\/\/sorefrigeracao\.com\/midia\/imagens\/produto_\d+\.jpg$/);
   }
   // O evento usa uma combinação já aceita pelo coletor e pela tabela diária.
   assert.match(GROUPS_PAGE_HTML, /"placement":"home_direct"|placement:'home_direct'/);
