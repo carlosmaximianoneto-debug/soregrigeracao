@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { once } from 'node:events';
-import { createVpsServer, GROUP_INVITE, GROUP_REDIRECT_SECONDS, GROUPS_PAGE_HTML } from '../server/http-server.mjs';
+import { createGroupsPage, createVpsServer, GROUP_INVITE, GROUP_REDIRECT_SECONDS, GROUPS_PAGE_HTML, renderGroupsPage } from '../server/http-server.mjs';
 
 async function start(t) {
   const distDir = await fs.mkdtemp(path.join(os.tmpdir(), 'refri-grupos-'));
@@ -50,4 +50,45 @@ test('/grupos responde HTML e os apelidos redirecionam preservando UTM', async t
   assert.equal((await fetch(base + '/grupos', { method: 'POST' })).status, 405);
   const head = await fetch(base + '/grupos', { method: 'HEAD' });
   assert.equal(head.status, 200);
+});
+
+const ids = [...GROUPS_PAGE_HTML.matchAll(/<img src="[^"]*produto_(\d+)\.jpg/g)].map(match => Number(match[1]));
+const rows = (price = 137, discount = 54) => ids.map(id => ({ id, price, discount }));
+const catalogue = products => async () => Response.json({ products });
+
+test('a pessoa pode impedir a abertura automática do grupo', () => {
+  assert.match(GROUPS_PAGE_HTML, /<button class="stop" id="stop" type="button">Não abrir<\/button>/);
+});
+
+test('sem catálogo a vitrine aparece sem preço e sem valor quebrado', () => {
+  assert.ok(ids.length >= 8);
+  assert.ok(!/R\$|undefined|NaN|null/.test(GROUPS_PAGE_HTML.replace(/<script>[\s\S]*?<\/script>/g, '')));
+});
+
+test('a vitrine usa preço e desconto do catálogo e esconde produto que saiu', () => {
+  const map = new Map(ids.slice(1).map(id => [id, { price: 1234.5, discount: 3 }]));
+  map.set(ids[1], { price: 87.35, discount: 43 });
+  const html = renderGroupsPage(map);
+  assert.ok(!html.includes('produto_' + ids[0] + '.jpg'));
+  assert.ok(html.includes('R$ 87,35') && html.includes('R$ 1.234,50'));
+  assert.equal([...html.matchAll(/class="off"/g)].length, 1, 'desconto menor que 5% não vira selo');
+  assert.ok(html.includes('−43%'));
+});
+
+test('a vitrine guarda a leitura por 5 min e mantém a última boa quando o catálogo falha', async () => {
+  let clock = 0, calls = 0, answer = catalogue(rows());
+  const page = createGroupsPage({ now: () => clock, fetchImpl: async () => { calls++; return answer(); } });
+  assert.ok((await page()).includes('R$ 137,00'));
+  await page(); assert.equal(calls, 1);
+  answer = async () => { throw new Error('fora do ar'); };
+  clock += 6 * 60_000; await page(); await new Promise(resolve => setImmediate(resolve));
+  assert.equal(calls, 2);
+  assert.ok((await page()).includes('R$ 137,00'));
+  clock += 7 * 3600_000; await page(); await new Promise(resolve => setImmediate(resolve));
+  assert.equal(await page(), GROUPS_PAGE_HTML, 'preço velho demais não fica no ar');
+});
+
+test('catálogo fora do ar na primeira visita não derruba a página', async () => {
+  const page = createGroupsPage({ fetchImpl: async () => new Response('', { status: 502 }) });
+  assert.equal(await page(), GROUPS_PAGE_HTML);
 });

@@ -4,7 +4,7 @@ import { createSeoHandler } from '../seo-netlify-function.mjs';
 import { createSiteClickRelay } from '../site-click-handler.mjs';
 import { createBlogClickRelay } from '../blog-click-handler.mjs';
 import { serverOptions, categorySource } from '../netlify/generated/catalogue-config.mjs';
-import { createVpsServer } from './http-server.mjs';
+import { createGroupsPage, createVpsServer } from './http-server.mjs';
 import { createImageHandler } from './image-handler.mjs';
 
 const SITE_URL = 'https://sorefrigeracao.com';
@@ -30,6 +30,7 @@ async function main() {
     clickHandler: createSiteClickRelay({ apiKey, enabled }),
     blogClickHandler: createBlogClickRelay({ apiKey, enabled }),
     imageHandler: createImageHandler(),
+    groupsPage: createGroupsPage(),
   });
   server.once('error', () => { console.error('Site HTTP startup failed.'); process.exitCode = 1; });
   server.listen(8080, '0.0.0.0', () => console.log(`Site listening on8080; revision=${revision || 'local'}.`));

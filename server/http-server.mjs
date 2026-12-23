@@ -32,16 +32,19 @@ const SECURITY_HEADERS = Object.freeze({ 'X-Content-Type-Options': 'nosniff', 'X
 // Grupo atual: Só Refrigeração Promoções #8 (G8).
 export const GROUP_INVITE = 'https://chat.whatsapp.com/Hwnf3PvtVqBBLRtRcc1meD';
 // Segundos até abrir o convite sozinho (0 = na hora). O botão verde entra antes, a qualquer momento.
-// 30 s a pedido do Carlos em 05/12: dá tempo de ver as ofertas antes de ir para o WhatsApp.
-export const GROUP_REDIRECT_SECONDS = 30;
-// Ferramentas boas e de marca conhecida (nada de bomba barata): id do produto no catálogo, tipo e modelo.
+// 15 s: dá tempo de ver as ofertas sem deixar a pessoa esperando. Quem quiser ficar toca em "Não abrir".
+export const GROUP_REDIRECT_SECONDS = 15;
+// Tipos de ferramenta que mais venderam no painel de afiliado em 180 dias (26/06 a 22/12/2026), sem parafuso, bucha e fita.
+// Um produto por tipo: desconto alto, preço acessível e foto que se entende no celular.
+// Preço e desconto vêm do catálogo ao vivo; produto que saiu do catálogo some da vitrine.
 const GROUP_TOOLS = Object.freeze([
-  [746, 'Bomba de vácuo', 'Wipcool 5 CFM a bateria'], [2558, 'Serra copo', 'Braskoki diamantada 65 mm'],
-  [116341, 'Manifold digital', 'Testo 558s 4 vias'], [2196, 'Bomba de vácuo', 'Bravo BV-07 anti-faísca'],
-  [288, 'Vacuômetro digital', 'Testo 552 Bluetooth'], [2190, 'Serra copo', 'Cortag diamantada 65 mm'],
-  [364, 'Bomba de vácuo', 'Suryha 12 CFM duplo estágio'], [2954, 'Flangeador elétrico', 'Hiatsu a bateria'],
-  [599, 'Manifold digital', 'Elitech MS-4000'], [3184, 'Alicate amperímetro', 'Minipa True RMS'],
+  [2115, 'Flangeador', 'Kit 1/4 a 3/4'], [26, 'Manifold', 'R22, R134 e R404'],
+  [2355, 'Bomba de vácuo', 'Kit com manifold'], [394, 'Alargador de tubo', 'De 1/4 a 3/4'],
+  [1347, 'Martelete', '1200 W na maleta'], [3232, 'Serra copo longa', '65 mm com guia'],
+  [2854, 'Curvador de tubo', '3 em 1 com molas'], [3034, 'Bolsa coletora', 'Até 30 mil BTUs'],
+  [2808, 'Vacuômetro digital', 'Com Bluetooth'], [3870, 'Soquete magnético', '8, 10, 11 e 13 mm'],
 ]);
+const GROUP_CATALOGUE_URL = 'https://sorefrigeracao.com/midia/refri-catalogue/catalogue.json';
 const toolImage = (id, width) => '/.netlify/images?url=' + encodeURIComponent(
   `https://sorefrigeracao.com/midia/imagens/produto_${id}.jpg`)
   + `&amp;w=${width}&amp;q=75&amp;fm=webp&amp;fit=contain`;
@@ -54,22 +57,21 @@ body{min-height:100dvh;background:radial-gradient(130% 60% at 50% -8%,#204654 0,
 a{-webkit-tap-highlight-color:transparent}svg{display:block}
 .g{width:100%;max-width:460px;margin:0 auto;padding:16px 20px 20px;flex:1}
 .top{display:flex;align-items:center;gap:9px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;letter-spacing:.06em}.top svg{width:28px;height:28px}
-.tag{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:22px 0 0;font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--green)}
-.tag .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--line);border-radius:99px;background:rgba(79,220,138,.07)}
-.tag .who{color:var(--soft);letter-spacing:.04em;text-transform:none;font-weight:600;font-size:12px}.tag .who b{color:var(--copper);font-weight:800}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(79,220,138,.6);animation:pulse 1.8s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(79,220,138,0)}100%{box-shadow:0 0 0 0 rgba(79,220,138,0)}}
+.tag{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:20px 0 0;font-size:13px;font-weight:600;color:var(--soft)}
+.tag b{color:var(--green);font-weight:700}.dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
 h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(36px,10.5vw,48px);line-height:.96;letter-spacing:-.005em;margin:12px 0 0}h1 span{color:var(--ice)}
 .lead{font-size:15px;line-height:1.5;color:var(--soft);margin:12px 0 0;max-width:34ch}
-.toolshead{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 0;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--copper)}
-.toolshead small{font-size:11px;letter-spacing:.02em;text-transform:none;font-weight:600;color:var(--muted)}
-.tools{list-style:none;margin:10px -20px 0;padding:4px 20px 10px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tools::-webkit-scrollbar{display:none}
-.tools li{flex:0 0 158px;scroll-snap-align:start;background:#fff;border-radius:16px;overflow:hidden;color:var(--navy);box-shadow:0 8px 22px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.06)}
-.tools .ph{display:block;height:132px;background:#fff}
-.tools img{width:158px;height:132px;object-fit:contain;padding:12px;display:block}
-.tools .cap{display:block;padding:9px 11px 12px;border-top:1px solid #e6ecea}
-.tools .k{display:block;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#b5652f}
-.tools .m{display:block;margin-top:3px;font-size:13px;font-weight:700;line-height:1.25;min-height:2.5em;color:var(--navy)}
+.toolshead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 0 0;font-size:15px;font-weight:700;color:var(--text)}
+.toolshead small{font-size:13px;font-weight:500;color:var(--muted)}
+.tools{list-style:none;margin:8px -20px 0;padding:4px 20px 10px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tools::-webkit-scrollbar{display:none}
+.tools:focus-visible{outline:3px solid var(--ice);outline-offset:-3px;border-radius:16px}
+.tools li{position:relative;flex:0 0 158px;scroll-snap-align:start;background:#fff;border-radius:14px;overflow:hidden;color:var(--navy)}
+.tools img{width:158px;height:136px;object-fit:contain;padding:34px 12px 2px;display:block}
+.tools .off{position:absolute;top:8px;left:8px;padding:2px 7px;border-radius:6px;background:var(--navy);color:var(--green2);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.tools .cap{display:block;padding:6px 12px 12px}
+.tools .k{display:block;font-size:13px;font-weight:700;line-height:1.3}
+.tools .m{display:block;margin-top:1px;font-size:13px;line-height:1.3;color:#4a626a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools .p{display:block;margin-top:6px;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:25px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .why{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
 .why li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:#dce7e8}
 .why b{color:#fff}.why svg{width:19px;height:19px;flex-shrink:0;margin-top:1px;color:var(--green)}
@@ -77,13 +79,15 @@ h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;text
 .btn{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;min-height:60px;padding:0 10px 0 18px;border-radius:16px;background:var(--green);color:#082316;text-decoration:none;font-weight:800;font-size:17px;box-shadow:0 12px 30px rgba(79,220,138,.3),inset 0 1px 0 rgba(255,255,255,.35)}
 .btn svg{width:26px;height:26px;position:relative}.btn .t{position:relative;flex:1;white-space:nowrap}
 .btn .n{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#082316;color:var(--green2);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
-.btn .fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--green2)}
+.btn .fill{position:absolute;inset:auto auto 0 0;height:4px;width:0;background:#082316;opacity:.55}
 .btn:active{transform:scale(.985)}.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.status{margin:9px 0 0;text-align:center;font-size:12.5px;color:var(--soft);min-height:18px}
-.legal{max-width:460px;margin:0 auto;padding:2px 20px 18px;font-size:11px;line-height:1.6;color:var(--muted);text-align:center}
-@media (max-height:700px){.g{padding-top:12px}.tag{margin-top:14px}h1{font-size:clamp(32px,9.5vw,40px)}.lead{font-size:14px}.toolshead{margin-top:16px}.tools .ph,.tools img{height:112px}}
-@media (min-height:800px){.g{padding-top:26px}.tag{margin-top:30px}}
-@media (max-width:360px){.g{padding-left:16px;padding-right:16px}.tools{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;scroll-padding-inline:16px}.cta{padding-left:16px;padding-right:16px}.btn{gap:10px;padding-left:14px;font-size:16px}.btn .x{display:none}.btn .n{width:36px;height:36px}.toolshead small{display:none}.tools li{flex-basis:146px}.tools img{width:146px}}
+.status{display:flex;align-items:center;justify-content:center;gap:2px;margin:2px 0 0;font-size:13px;color:var(--soft);min-height:44px}
+.stop{min-height:44px;padding:0 10px;border:0;background:none;color:var(--ice);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.stop:focus-visible{outline:3px solid #fff;border-radius:8px}
+.legal{max-width:460px;margin:0 auto;padding:2px 20px 18px;font-size:12px;line-height:1.6;color:var(--muted);text-align:center}.legal a{display:inline-block;padding:10px 4px;color:inherit}
+@media (max-height:700px){.g{padding-top:12px}.tag{margin-top:12px}h1{font-size:clamp(32px,9.5vw,40px);margin-top:8px}.lead{font-size:14px;margin-top:8px}.toolshead{margin-top:14px}.tools img{height:112px}.status{min-height:36px}.stop{min-height:36px}}
+@media (min-height:800px){.g{padding-top:24px}.tag{margin-top:26px}}
+@media (max-width:360px){.g{padding-left:16px;padding-right:16px}.tools{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;scroll-padding-inline:16px}.cta{padding-left:16px;padding-right:16px}.btn{gap:10px;padding-left:14px;font-size:16px}.btn .n{width:36px;height:36px}.toolshead small{display:none}.tools li{flex-basis:146px}.tools img{width:146px}}
+@media (min-width:760px){.g{max-width:760px;padding-top:36px}h1 br{display:none}h1{font-size:50px;white-space:nowrap}.lead{font-size:17px;max-width:46ch}.toolshead small{display:none}.tools{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 0 0;padding:0;overflow:visible}.tools li:nth-child(n+9){display:none}.tools img{width:100%;height:146px}.why{grid-template-columns:repeat(3,1fr);gap:20px}.cta{max-width:none;padding-top:26px}.btn{max-width:420px;margin:0 auto}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}`;
 
 const GROUPS_SCRIPT = `(()=>{'use strict';
@@ -93,8 +97,10 @@ let left=SECONDS,timer=0,sent=false,done=false;
 function track(){if(sent)return;sent=true;try{if(location.hostname!=='sorefrigeracao.com'||navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true)return;
 fetch('/api/site-click',{method:'POST',body:JSON.stringify({event_type:'whatsapp_click',product_id:0,placement:'home_direct',page_type:'home'}),headers:{'Content-Type':'application/json'},credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,cache:'no-store',redirect:'error'}).catch(()=>{});}catch(e){}}
 function remember(){try{sessionStorage.setItem(KEY,'1')}catch(e){}}
-function manual(text){clearInterval(timer);num.textContent='\\u2192';fill.style.transition='none';fill.style.width='0';status.textContent=text;}
-function go(){if(done)return;done=true;clearInterval(timer);track();remember();status.textContent='Abrindo o WhatsApp\\u2026';location.href=INVITE;}
+const stop=document.getElementById('stop');
+function manual(text){clearInterval(timer);if(stop)stop.hidden=true;num.textContent='\\u2192';fill.style.transition='none';fill.style.width='0';status.textContent=text;}
+function go(){if(done)return;done=true;clearInterval(timer);track();remember();if(stop)stop.hidden=true;status.textContent='Abrindo o WhatsApp\\u2026';location.href=INVITE;}
+if(stop)stop.addEventListener('click',()=>{done=true;manual('Tudo certo. Entre quando quiser.');btn.focus();});
 btn.addEventListener('click',()=>{done=true;clearInterval(timer);track();remember();});
 let seen=false;try{seen=sessionStorage.getItem(KEY)==='1'}catch(e){}
 if(seen){manual('N\\u00e3o abriu? Toque no bot\\u00e3o verde para entrar.');}
@@ -103,17 +109,23 @@ else{requestAnimationFrame(()=>{fill.style.transition='width '+SECONDS+'s linear
 timer=setInterval(()=>{left--;if(left<=0){num.textContent='0';go();return;}num.textContent=String(left);status.textContent='O grupo abre sozinho em '+left+' s';},1000);}
 // Vitrine passa sozinha enquanto conta (1 cartão a cada 3 s); para quando a pessoa mexe nela ou sai da aba.
 const list=document.querySelector('.tools');let roll=0,touched=false;
-if(list&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+if(list&&list.scrollWidth>list.clientWidth+4&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
 const tick=()=>{if(touched||document.hidden)return;const card=list.querySelector('li');if(!card)return;const step=card.getBoundingClientRect().width+12;
 list.scrollTo({left:list.scrollLeft+step>=list.scrollWidth-list.clientWidth+2?0:list.scrollLeft+step,behavior:'smooth'});};
 setTimeout(()=>{roll=setInterval(tick,3000);},1800);
-['pointerdown','touchstart','wheel'].forEach(t=>list.addEventListener(t,()=>{touched=true;clearInterval(roll);},{passive:true,once:true}));}
+['pointerdown','touchstart','wheel','focus'].forEach(t=>list.addEventListener(t,()=>{touched=true;clearInterval(roll);},{passive:true,once:true}));}
 addEventListener('pageshow',e=>{if(e.persisted){done=false;manual('N\\u00e3o abriu? Toque no bot\\u00e3o verde para entrar.');}});
 })();`;
 
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 
-export const GROUPS_PAGE_HTML = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+const groupMoney = value => 'R$ ' + Number(value).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d),)/g, '.');
+
+// catalogue: Map id -> { price, discount } do catálogo ao vivo, ou null quando ele não respondeu (vitrine sem preço).
+export function renderGroupsPage(catalogue = null) {
+  const live = catalogue ? GROUP_TOOLS.filter(([id]) => catalogue.has(id)) : GROUP_TOOLS;
+  const tools = live.length >= 5 ? live : GROUP_TOOLS;
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f222b"><meta name="robots" content="noindex,nofollow">
 <title>Grupo de ofertas para refrigerista | Só Refrigeração</title>
@@ -123,34 +135,61 @@ export const GROUPS_PAGE_HTML = `<!doctype html><html lang="pt-BR"><head><meta c
 <meta property="og:image" content="https://sorefrigeracao.com/assets/compartilhamento.png">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://chat.whatsapp.com">
-${GROUP_TOOLS.slice(0, 2).map(([id]) => `<link rel="preload" as="image" href="${toolImage(id, 320)}" fetchpriority="high">`).join('')}
+${tools.slice(0, 2).map(([id]) => `<link rel="preload" as="image" href="${toolImage(id, 320)}" fetchpriority="high">`).join('')}
 ${fontHead()}<style>${GROUPS_CSS}</style></head>
 <body>
 <main class="g">
 <header class="top">${LOGO}<span>SÓ REFRIGERAÇÃO</span></header>
-<p class="tag"><span class="pill"><span class="dot"></span>Grupo grátis no WhatsApp</span><span class="who"><b>+6 mil</b> técnicos nos grupos</span></p>
-<h1>Ofertas para<br><span>refrigerista</span><br>todo dia.</h1>
-<p class="lead">Ferramenta de marca boa com preço baixo, garimpada no Mercado Livre e enviada no seu WhatsApp.</p>
-<p class="toolshead">O que chega no grupo<small>deslize para ver mais</small></p>
-<ul class="tools" aria-label="Exemplos de ferramentas que aparecem no grupo">
-${GROUP_TOOLS.map(([id, kind, model], i) => `<li><span class="ph"><img src="${toolImage(id, 320)}" alt="${kind} ${model}" width="158" height="132" ${i < 2 ? 'fetchpriority="high"' : 'loading="eager"'} decoding="async"></span><span class="cap"><span class="k">${kind}</span><span class="m">${model}</span></span></li>`).join('')}
+<p class="tag"><span class="dot"></span><b>Grupo grátis no WhatsApp</b><span>+6 mil participantes</span></p>
+<h1>Ofertas para <br><span>refrigerista</span> <br>todo dia.</h1>
+<p class="lead">Flangeador, manifold, bomba de vácuo e muito mais com desconto, direto no seu WhatsApp.</p>
+<h2 class="toolshead">${catalogue ? 'Ofertas no ar agora' : 'O que chega no grupo'}<small>deslize</small></h2>
+<ul class="tools" tabindex="0" aria-label="Exemplos de ofertas que chegam no grupo">
+${tools.map(([id, kind, model], i) => { const offer = catalogue?.get(id); return `<li><img src="${toolImage(id, 320)}" alt="" width="158" height="136" ${i < 2 ? 'fetchpriority="high"' : 'loading="eager"'} decoding="async">${offer?.discount >= 5 ? `<span class="off">−${offer.discount}%</span>` : ''}<span class="cap"><span class="k">${kind}</span><span class="m">${model}</span>${offer ? `<span class="p">${groupMoney(offer.price)}</span>` : ''}</span></li>`; }).join('')}
 </ul>
 <ul class="why">
-<li>${CHECK}<span><b>Só ferramenta de refrigeração.</b> Nada de oferta aleatória.</span></li>
-<li>${CHECK}<span><b>Cupons conferidos</b> antes de chegar ao grupo.</span></li>
-<li>${CHECK}<span><b>Grátis.</b> Silencie ou saia quando quiser.</span></li>
+<li>${CHECK}<span><b>Para quem trabalha com refrigeração.</b> Ferramenta, peça e insumo.</span></li>
+<li>${CHECK}<span><b>Muitas ofertas por dia.</b> Silencie e olhe quando precisar comprar.</span></li>
+<li>${CHECK}<span><b>Grátis.</b> Saia quando quiser.</span></li>
 </ul>
 </main>
 <div class="cta">
 <a class="btn" id="join" href="${GROUP_INVITE}" rel="noopener"><span class="fill" id="fill"></span>${WA_ICON}<span class="t">Entrar no grupo<span class="x"> grátis</span></span><span class="n" id="n" aria-hidden="true">${GROUP_REDIRECT_SECONDS > 0 ? GROUP_REDIRECT_SECONDS : '→'}</span></a>
-<p class="status" id="status">${GROUP_REDIRECT_SECONDS > 0 ? `O grupo abre sozinho em ${GROUP_REDIRECT_SECONDS} s` : 'Abrindo o WhatsApp…'}</p>
+<p class="status"><span id="status">${GROUP_REDIRECT_SECONDS > 0 ? `O grupo abre sozinho em ${GROUP_REDIRECT_SECONDS} s` : 'Abrindo o WhatsApp…'}</span>${GROUP_REDIRECT_SECONDS > 0 ? '<button class="stop" id="stop" type="button">Não abrir</button>' : ''}</p>
 </div>
-<p class="legal">Links de afiliado do Mercado Livre. Os preços podem mudar. CMN DIGITAL · <a href="/privacidade/" style="color:inherit">Privacidade</a></p>
+<p class="legal">CMN DIGITAL · <a href="/privacidade/">Privacidade</a></p>
 <script>${GROUPS_SCRIPT}</script>
 </body></html>`;
+}
+export const GROUPS_PAGE_HTML = renderGroupsPage();
 
-function groupsResponse(method) {
-  return new Response(method === 'HEAD' ? null : GROUPS_PAGE_HTML, { headers: {
+// Guarda só os produtos da vitrine, por 5 min. Se o catálogo falhar, usa a última leitura boa (até 6 h) ou mostra sem preço.
+export function createGroupsPage({ fetchImpl = fetch, now = Date.now, ttlMs = 5 * 60_000, staleMs = 6 * 3600_000 } = {}) {
+  let html = GROUPS_PAGE_HTML, goodAt = -Infinity, nextAt = -Infinity, loading = null;
+  async function refresh() {
+    nextAt = now() + ttlMs;
+    try {
+      const response = await fetchImpl(GROUP_CATALOGUE_URL, { redirect: 'error', signal: AbortSignal.timeout(4000) });
+      if (!response.ok) throw new Error('catalogue');
+      const wanted = new Set(GROUP_TOOLS.map(([id]) => id));
+      const rows = (await response.json()).products.filter(row => wanted.has(row?.id) && Number(row.price) > 0);
+      html = renderGroupsPage(new Map(rows.map(row => [row.id, { price: Number(row.price), discount: Number.isInteger(row.discount) && row.discount < 100 ? row.discount : 0 }])));
+      goodAt = now();
+    } catch {
+      nextAt = now() + 30_000;
+      if (now() - goodAt > staleMs) html = GROUPS_PAGE_HTML;
+    } finally { loading = null; }
+  }
+  return async () => {
+    if (now() >= nextAt) loading = refresh();
+    // Só a primeira visita depois de ligar espera; as outras recebem a versão pronta na hora.
+    if (loading && goodAt === -Infinity) await loading;
+    return html;
+  };
+}
+
+async function groupsResponse(method, page) {
+  return new Response(method === 'HEAD' ? null : await page(), { headers: {
     'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=0, must-revalidate' } });
 }
 // ---------------------------------------------------------------------------
@@ -280,7 +319,7 @@ function sendResponse(req, res, response) {
 }
 
 export function createVpsServer({ distDir, seoHandler, clickHandler, blogClickHandler, imageHandler, revision,
-  bodyTimeoutMs = 3000, handlerTimeoutMs = 10_000 } = {}) {
+  groupsPage = async () => GROUPS_PAGE_HTML, bodyTimeoutMs = 3000, handlerTimeoutMs = 10_000 } = {}) {
   if (!distDir || ![seoHandler, clickHandler, imageHandler].every(value => typeof value === 'function')) throw new Error('Missing VPS runtime configuration');
   if (revision !== undefined && !/^[a-f0-9]{40}$/.test(revision)) throw new Error('Invalid site revision');
   const root = path.resolve(distDir);
@@ -307,7 +346,7 @@ export function createVpsServer({ distDir, seoHandler, clickHandler, blogClickHa
       }
       if (!['GET', 'HEAD'].includes(req.method)) return failure(405, { Allow: 'GET, HEAD', Connection: 'close' });
       if (hasBody(req)) return failure(400, { Connection: 'close' });
-      if (route === '/grupos') return groupsResponse(req.method);
+      if (route === '/grupos') return groupsResponse(req.method, groupsPage);
       if (route === '/grupos/' || route === '/grupo' || route === '/grupo/') {
         const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
         return failure(301, { Location: '/grupos' + query });
