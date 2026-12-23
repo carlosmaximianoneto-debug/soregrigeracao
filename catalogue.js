@@ -5,7 +5,7 @@
   const box = document.querySelector('#cupons');
   if (!box) return;
   const URL_CUPONS = '/midia/refri-catalogue/cupons-do-dia.json';
-  const URL_VOTOS = 'https://xlwiwxaghbkdwbtwagwo.supabase.co/functions/v1/cupom-voto';
+  const URL_VOTOS = '/dados/cupom-voto';
   let votos = {};
   const chaveVoto = code => `cupom-voto:${hoje()}:${code}`;
   const meuVoto = code => { try { return Number(localStorage.getItem(chaveVoto(code))) || 0; } catch { return 0; } };

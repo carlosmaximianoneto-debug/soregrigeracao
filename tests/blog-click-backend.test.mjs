@@ -113,7 +113,7 @@ test('relay strips all visitor headers and sends only a sanitized blog event', a
   const relay = relayModule.createBlogClickRelay({ apiKey: 'server-anon-jwt', fetchImpl: async (...args) => { calls.push(args); return new Response(null, { status: 204 }); } });
   const response = await relay(request(event, { Cookie: 'visitor=private', Authorization: 'Bearer visitor', Referer: 'https://private.example', 'X-Forwarded-For': '1.2.3.4', 'User-Agent': 'visitor' }));
   assert.equal(response.status, 204);
-  assert.equal(calls[0][0], 'https://xlwiwxaghbkdwbtwagwo.supabase.co/functions/v1/refri-blog-click');
+  assert.equal(calls[0][0], 'https://sorefrigeracao.com/dados/refri-blog-click');
   assert.deepEqual(calls[0][1].headers, { 'Content-Type': 'application/json', Origin: origin, Authorization: 'Bearer server-anon-jwt', apikey: 'server-anon-jwt' });
   assert.deepEqual(JSON.parse(calls[0][1].body), event);
   assert.equal(calls[0][1].redirect, 'error');

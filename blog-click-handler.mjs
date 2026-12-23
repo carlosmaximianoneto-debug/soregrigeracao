@@ -1,6 +1,6 @@
 import { createBlogClickHandler, BLOG_CLICK_ORIGIN } from './operations/blog-clicks/handler.mjs';
 
-const ENDPOINT = 'https://xlwiwxaghbkdwbtwagwo.supabase.co/functions/v1/refri-blog-click';
+const ENDPOINT = 'https://sorefrigeracao.com/dados/refri-blog-click';
 
 export function createBlogClickRelay({ apiKey, enabled = true, fetchImpl = fetch } = {}) {
   const handler = createBlogClickHandler({ record: async event => {

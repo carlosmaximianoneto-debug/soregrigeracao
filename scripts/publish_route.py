@@ -24,7 +24,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
-MANIFEST_URL = "https://xlwiwxaghbkdwbtwagwo.supabase.co/functions/v1/acbot-route-manifest"
+MANIFEST_URL = "https://sorefrigeracao.com/dados/acbot-route-manifest"
 SITE_URL = "https://sorefrigeracao.netlify.app/"
 REPOSITORY = "carlosmaximianoneto-debug/soregrigeracao"
 OIDC_AUDIENCE = "acbot-route-manifest"

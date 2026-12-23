@@ -1,6 +1,6 @@
 import { createClickHandler, CLICK_ORIGIN } from './operations/clicks/handler.mjs';
 
-const ENDPOINT = 'https://xlwiwxaghbkdwbtwagwo.supabase.co/functions/v1/refri-site-click';
+const ENDPOINT = 'https://sorefrigeracao.com/dados/refri-site-click';
 
 export function createSiteClickRelay({ apiKey, enabled = true, fetchImpl = fetch } = {}) {
   const handler = createClickHandler({ record: async event => {

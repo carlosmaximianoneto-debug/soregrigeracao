@@ -123,7 +123,7 @@ test('relay forwards only sanitized event and server credential, not visitor hea
   const result = await relay(request(event, { Cookie: 'secret=visitor', Referer: 'https://example.com/private', 'X-Forwarded-For': '1.2.3.4', Authorization: 'Bearer visitor' }));
   assert.equal(result.status, 204);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0][0], 'https://xlwiwxaghbkdwbtwagwo.supabase.co/functions/v1/refri-site-click');
+  assert.equal(calls[0][0], 'https://sorefrigeracao.com/dados/refri-site-click');
   assert.equal(calls[0][1].headers.Authorization, 'Bearer test-anon-jwt');
   assert.equal(calls[0][1].headers.Origin, origin);
   assert.deepEqual(Object.keys(calls[0][1].headers).sort(), ['Authorization', 'Content-Type', 'Origin', 'apikey']);
