@@ -18,3 +18,12 @@ test('browser helper optimizes only photos under /midia/imagens/', async () => {
   for (const bad of ['https://sorefrigeracao.com/midia/refri-catalogue/a.jpg', 'https://sorefrigeracao.com.evil.example/midia/imagens/a.jpg', 'http://sorefrigeracao.com/midia/imagens/a.jpg'])
     assert.equal(context.window.catalogueImageUrl(bad), bad);
 });
+
+test('todo filtro de foto do navegador aceita as fotos da VPS', async () => {
+  for (const file of ['catalogue.js', 'carousel.js']) {
+    const source = await read(file);
+    const filters = [...source.matchAll(/\/\(\^\|\\\.\)\(([^)]*mlstatic[^)]*)\)\$\//g)];
+    assert.ok(filters.length >= 1, file);
+    for (const [, hosts] of filters) assert.ok(new RegExp('(^|\\.)(' + hosts + ')$').test('sorefrigeracao.com'), file + ': ' + hosts);
+  }
+});

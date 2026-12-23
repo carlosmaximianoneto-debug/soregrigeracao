@@ -100,7 +100,7 @@
   const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const escape = text => String(text ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const imageUrl = (url, width) => (window.catalogueImageUrl || (u => u))(url, width);
-  const safeImage = value => { try { const u = new URL(value); return u.protocol === 'https:' && /(^|\.)(supabase\.co|mlstatic\.com)$/.test(u.hostname); } catch { return false; } };
+  const safeImage = value => { try { const u = new URL(value); return u.protocol === 'https:' && /(^|\.)(sorefrigeracao\.com|supabase\.co|mlstatic\.com)$/.test(u.hostname); } catch { return false; } };
   const MIN_DISCOUNT = 15, LIST_SIZE = 8, PER_CATEGORY = 2;
   const isShopee = p => p.store === 'shopee' || /(^|\.)shopee\.com\.br$/.test((() => { try { return new URL(p.url).hostname; } catch { return ''; } })());
   const flame = '<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.6 1.8c.4 3-1 4.9-2.5 6.6-1.4 1.6-2.9 3.2-2.9 5.7 0 1.3.5 2.4 1.3 3.2-.2-2 1-3.3 2.2-4.5 1-1 2-2 2.3-3.6 1.9 1.6 3.4 4 3.4 6.4 0 1-.3 1.9-.8 2.6 1.9-1 3.2-3 3.2-5.4 0-4.4-3.3-8-6.2-11Z"/><path fill="currentColor" opacity=".55" d="M12.3 22.2c-2.4 0-4.4-1.8-4.4-4.2 0-2 1.3-3.2 2.4-4.3.9-.9 1.6-1.6 1.9-2.8 1.6 1.4 3.4 3.4 3.4 5.9 0 3-1.5 5.4-3.3 5.4Z"/></svg>';
@@ -212,7 +212,7 @@
   }
   function publishCatalogue(rows){window.REFRI_CURRENT_CATALOGUE=rows;document.dispatchEvent(new CustomEvent('catalogue:updated',{detail:{products:rows}}));}
   const escape = text => String(text ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const safeUrl = (value,image=false) => {try {const u=new URL(value);return u.protocol==='https:'&&(image ? /(^|\.)(supabase\.co|mlstatic\.com)$/.test(u.hostname):/(^|\.)(meli\.la|mercadolivre\.com\.br|mercadolibre\.com|s\.shopee\.com\.br)$/.test(u.hostname))?u.href:null;}catch{return null;}};
+  const safeUrl = (value,image=false) => {try {const u=new URL(value);return u.protocol==='https:'&&(image ? /(^|\.)(sorefrigeracao\.com|supabase\.co|mlstatic\.com)$/.test(u.hostname):/(^|\.)(meli\.la|mercadolivre\.com\.br|mercadolibre\.com|s\.shopee\.com\.br)$/.test(u.hostname))?u.href:null;}catch{return null;}};
   let products=[], filtered=[], category='all', shown=24, debounce;
   let renderedMarkup = null, renderedCategories = null;
   const more=document.createElement('button');more.type='button';more.className='load-more';more.hidden=true;more.textContent='Mostrar mais produtos';grid.after(more);

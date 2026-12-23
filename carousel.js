@@ -17,7 +17,7 @@
   function safeURL(value, image = false) {
     try {
       const url = new URL(value);
-      const allowed = image ? /(^|\.)(supabase\.co|mlstatic\.com)$/ : /(^|\.)(meli\.la|mercadolivre\.com\.br|mercadolibre\.com)$/;
+      const allowed = image ? /(^|\.)(sorefrigeracao\.com|supabase\.co|mlstatic\.com)$/ : /(^|\.)(meli\.la|mercadolivre\.com\.br|mercadolibre\.com)$/;
       return url.protocol === 'https:' && !url.username && !url.password && allowed.test(url.hostname) ? url.href : '';
     } catch { return ''; }
   }
