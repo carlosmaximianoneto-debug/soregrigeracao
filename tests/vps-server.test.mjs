@@ -112,6 +112,10 @@ integration('serves only explicit public files with MIME and security headers; H
     assert.equal(moved.status, 301, route);
     assert.equal(moved.headers.location, '/nova-senha/');
   }
+  // link do e-mail enviado pelo login da VPS: mesma página, com a marca em=vps, inclusive quando falta a barra
+  const fromVps = '?token_hash=abcdefghijklmnopqrstuvwxyz0123&type=recovery&em=vps';
+  assert.equal((await request(port, '/nova-senha/' + fromVps)).status, 200);
+  assert.equal((await request(port, '/nova-senha' + fromVps)).headers.location, '/nova-senha/' + fromVps);
   for (const route of ['/source.mjs', '/.env', '/server/main.mjs', '/package.json', '/operations/clicks/handler.mjs', '/assets/', '/missing.html', '/styles.css.map']) {
     const result = await request(port, route);
     assert.equal(result.status, 404, route);

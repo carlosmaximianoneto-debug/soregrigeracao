@@ -69,7 +69,7 @@ button[type=submit]:disabled{opacity:.6;cursor:default}
   <section class="card done" id="done-card" hidden>
     <div class="msg ok">Senha trocada.</div>
     <h1>Pronto, já pode entrar</h1>
-    <p id="done-text">Volte ao app Só Refrigeração e entre com seu e-mail e a senha nova.</p>
+    <p id="done-text">Volte ao app Só Refrigeração e entre com seu e-mail e a senha nova. Se o app não aceitar na hora, espere 10 minutos e tente de novo.</p>
   </section>
 
   <section class="card" id="other-card" hidden>
@@ -86,13 +86,19 @@ button[type=submit]:disabled{opacity:.6;cursor:default}
 </main>
 <script>
 (() => {
-  const AUTH = 'https://xlwiwxaghbkdwbtwagwo.supabase.co/auth/v1';
-  const REST = 'https://xlwiwxaghbkdwbtwagwo.supabase.co/rest/v1';
   // Chave pública do projeto (a mesma do app); não é segredo.
   const KEY = 'sb_publishable_zmo7enM-5LJK470KTRD4Rw_6tdtseSS';
+  // O link do e-mail só diz QUAL servidor usar, numa lista fechada; nunca traz endereço.
+  const SERVERS = new Map([
+    // Sem marca: Supabase online (app antigo e painel ACBOT).
+    ['', { base: 'https://xlwiwxaghbkdwbtwagwo.supabase.co', headers: {}, panel: true }],
+    // em=vps: e-mail enviado pelo login da VPS. Só conta do app; a senha do painel não mora lá.
+    ['vps', { base: 'https://conta.sorefrigeracao.com', headers: { 'x-destino': 'vps' }, panel: false }],
+  ]);
   const $ = id => document.getElementById(id);
   const query = new URLSearchParams(location.search);
   const tokenHash = query.get('token_hash') || '';
+  const server = SERVERS.get(query.get('em') || '');
   // Tira o código da barra de endereço (histórico, captura de tela); ele fica só na memória.
   history.replaceState(null, '', location.pathname);
   let accessToken = null;
@@ -101,7 +107,8 @@ button[type=submit]:disabled{opacity:.6;cursor:default}
 
   const show = id => { for (const card of ['form-card', 'done-card', 'invalid-card', 'other-card']) $(card).hidden = card !== id; };
   const fail = text => { const box = $('error'); box.textContent = text; box.hidden = false; };
-  if (!/^[A-Za-z0-9_-]{20,200}$/.test(tokenHash) || query.get('type') !== 'recovery') { show('invalid-card'); return; }
+  if (!server || !/^[A-Za-z0-9_-]{20,200}$/.test(tokenHash) || query.get('type') !== 'recovery') { show('invalid-card'); return; }
+  const AUTH = server.base + '/auth/v1', REST = server.base + '/rest/v1';
 
   document.querySelectorAll('.show').forEach(button => button.addEventListener('click', () => {
     const input = $(button.dataset.for); const visible = input.type === 'text';
@@ -111,7 +118,7 @@ button[type=submit]:disabled{opacity:.6;cursor:default}
   }));
 
   async function call(path, method, body, token) {
-    const headers = { apikey: KEY, 'Content-Type': 'application/json' };
+    const headers = { apikey: KEY, 'Content-Type': 'application/json', ...server.headers };
     if (token) headers.Authorization = 'Bearer ' + token;
     const response = await fetch(AUTH + path, { method, headers, body: JSON.stringify(body), cache: 'no-store', signal: AbortSignal.timeout(20000) });
     const data = await response.json().catch(() => ({}));
@@ -142,7 +149,7 @@ button[type=submit]:disabled{opacity:.6;cursor:default}
     try {
       // O link só é usado aqui, ao salvar: programas que abrem links do e-mail sozinhos não o gastam.
       if (!accessToken) {
-        const response = await fetch(AUTH + '/verify', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        const response = await fetch(AUTH + '/verify', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', ...server.headers },
           body: JSON.stringify({ type: 'recovery', token_hash: tokenHash }), cache: 'no-store', signal: AbortSignal.timeout(20000) });
         const data = await response.json().catch(() => ({}));
         if (!response.ok || !data.access_token) {
@@ -152,7 +159,7 @@ button[type=submit]:disabled{opacity:.6;cursor:default}
         // O cadastro do Supabase é dividido com o painel ACBOT. Conta do app troca aqui; conta de ADM do painel
         // troca com aviso, 12 caracteres e código do autenticador; qualquer outra é recusada.
         if (data.user?.app_metadata?.application !== 'so_refrigeracao') {
-          const admin = await fetch(REST + '/acbot_admins?select=user_id&user_id=eq.' + encodeURIComponent(data.user?.id || ''), {
+          const admin = !server.panel ? [] : await fetch(REST + '/acbot_admins?select=user_id&user_id=eq.' + encodeURIComponent(data.user?.id || ''), {
             headers: { apikey: KEY, Authorization: 'Bearer ' + data.access_token }, cache: 'no-store', signal: AbortSignal.timeout(20000),
           }).then(r => r.ok ? r.json() : []).catch(() => []);
           if (!Array.isArray(admin) || admin.length !== 1) {
