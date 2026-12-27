@@ -30,7 +30,7 @@ const SECURITY_HEADERS = Object.freeze({ 'X-Content-Type-Options': 'nosniff', 'X
 // /grupos: página de entrada para tráfego do Instagram (impulsionamento).
 // Uma única ação: entrar no grupo. Quando o grupo lotar, troque só GROUP_INVITE.
 // Grupo atual: Só Refrigeração Promoções #8 (G8).
-export const GROUP_INVITE = 'https://chat.whatsapp.com/Hwnf3PvtVqBBLRtRcc1meD';
+export const GROUP_INVITE = 'https://chat.whatsapp.com/FrWXpu1GifbCSkKI6dLgyV';
 // Segundos até abrir o convite sozinho (0 = na hora). O botão verde entra antes, a qualquer momento.
 // 15 s: dá tempo de ver as ofertas sem deixar a pessoa esperando. Quem quiser ficar toca em "Não abrir".
 export const GROUP_REDIRECT_SECONDS = 15;
