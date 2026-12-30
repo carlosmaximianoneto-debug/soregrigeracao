@@ -102,6 +102,15 @@
   const imageUrl = (url, width) => (window.catalogueImageUrl || (u => u))(url, width);
   const safeImage = value => { try { const u = new URL(value); return u.protocol === 'https:' && /(^|\.)(sorefrigeracao\.com|supabase\.co|mlstatic\.com)$/.test(u.hostname); } catch { return false; } };
   const MIN_DISCOUNT = 15, LIST_SIZE = 8, PER_CATEGORY = 2;
+  const NICHE = new Set(['Bombas de vácuo', 'Acessórios para bombas de vácuo', 'Manifolds e manômetros', 'Vacuômetros', 'Flangeadores e alargadores',
+    'Cortadores e curvadores de tubos', 'Recolhedoras e recuperadoras', 'Gases e óleos refrigerantes', 'Detectores de vazamento',
+    'Multímetros e alicates amperímetros', 'Suportes para split', 'Fitas e isolamento', 'Tubos e drenos', 'Válvulas e núcleos',
+    'Limpeza e higienização', 'Bombas de dreno', 'Serras-copo']);
+  // Dentro dessas categorias ainda cai item de carro e de lavadora de alta pressão: fica fora da vitrine.
+  const OFF_NICHE = /automotiv|veicul|\bcarros?\b|\bmotos?\b|lavadora|lava[ -]?jato/;
+  const inNiche = p => NICHE.has(p.category) && !OFF_NICHE.test(String(p.title).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
+  const FEATURED = new Set(['Manifolds e manômetros', 'Vacuômetros', 'Bombas de vácuo', 'Flangeadores e alargadores', 'Cortadores e curvadores de tubos',
+    'Recolhedoras e recuperadoras', 'Detectores de vazamento']);
   const isShopee = p => p.store === 'shopee' || /(^|\.)shopee\.com\.br$/.test((() => { try { return new URL(p.url).hostname; } catch { return ''; } })());
   const flame = '<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.6 1.8c.4 3-1 4.9-2.5 6.6-1.4 1.6-2.9 3.2-2.9 5.7 0 1.3.5 2.4 1.3 3.2-.2-2 1-3.3 2.2-4.5 1-1 2-2 2.3-3.6 1.9 1.6 3.4 4 3.4 6.4 0 1-.3 1.9-.8 2.6 1.9-1 3.2-3 3.2-5.4 0-4.4-3.3-8-6.2-11Z"/><path fill="currentColor" opacity=".55" d="M12.3 22.2c-2.4 0-4.4-1.8-4.4-4.2 0-2 1.3-3.2 2.4-4.3.9-.9 1.6-1.6 1.9-2.8 1.6 1.4 3.4 3.4 3.4 5.9 0 3-1.5 5.4-3.3 5.4Z"/></svg>';
 
@@ -111,9 +120,22 @@
     const dia = new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10);
     let seed = 0; for (const ch of dia) seed = Math.imul(seed ^ ch.charCodeAt(0), 2654435761) >>> 0;
     const random = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const ranked = products
+    const valid = products
       .filter(p => p && p.price > 0 && Number.isInteger(p.discount) && p.discount >= MIN_DISCOUNT && p.discount < 100 && p.url && p.image)
       .sort((a, b) => b.discount - a.discount || b.price - a.price);
+    // 29/12/2026 (Max): a vitrine mostra o que o refrigerista usa na instalacao e na manutencao.
+    // Ferramenta geral (parafusadeira, esmerilhadeira, chave, maleta) continua no catalogo, fora do destaque.
+    // Com menos de tres produtos do nicho em oferta, vale o catalogo todo para a vitrine nao sumir.
+    const fromNiche = choose(valid.filter(inNiche), random);
+    const chosen = fromNiche.length >= 3 ? fromNiche : choose(valid, random);
+    // Do maior para o menor desconto; o destaque e a primeira ferramenta principal da area, se houver.
+    chosen.sort((a, b) => b.discount - a.discount || b.price - a.price);
+    const main = chosen.findIndex(p => FEATURED.has(p.category));
+    if (main > 0) chosen.unshift(chosen.splice(main, 1)[0]);
+    return chosen;
+  }
+
+  function choose(ranked, random) {
     const pool = ranked.slice(0, 60);
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     const candidates = pool.concat(ranked.slice(60));
@@ -128,8 +150,7 @@
       seenTitles.add(key); perCategory.set(p.category, used + 1); perStore.set(store, usedStore + 1); chosen.push(p);
       if (chosen.length === LIST_SIZE + 1) break;
     }
-    // Do maior para o menor desconto (o destaque e o primeiro).
-    return chosen.sort((a, b) => b.discount - a.discount || b.price - a.price);
+    return chosen;
   }
 
   function storeButton(p, placement) {
@@ -224,7 +245,7 @@
       const responsive=image!==product.image?` srcset="${[240,400,640].map(width=>`${escape(imageUrl(product.image,width))} ${width}w`).join(', ')}" sizes="(max-width: 600px) calc((100vw - 48px) / 2), (max-width: 900px) 30vw, 280px" data-original="${escape(product.image)}"`:'';
       const discountBadge=product.discount?`<span class="catalogue-discount" title="Confirme o desconto no anúncio.">${product.discount}% OFF</span>`:'';
       const shopee=product.store==='shopee'||/(^|\.)shopee\.com\.br$/.test((()=>{try{return new URL(product.url).hostname}catch{return''}})());
-      return `<article class="product${shopee?' product--shopee':''}"><a class="product-photo" href="${escape(product.url)}" data-track-event="affiliate_click" data-product-id="${escape(product.id)}" data-placement="home_card" data-page-type="home" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver ${escape(product.title)} ${shopee?'na Shopee':'no Mercado Livre'}"><img src="${escape(image)}"${responsive} alt="${escape(product.title)}" width="400" height="400" loading="lazy" decoding="async"></a><div class="product-info"><p class="product-type">${escape(product.category)}</p><h3 title="${escape(product.title)}">${escape(title)}</h3><p class="catalogue-price">${product.price>0?money.format(product.price):'Consulte o preço'}${product.price>0?discountBadge:'<span>No anúncio</span>'}</p><a class="product-link${shopee?' product-link--shopee':''}" href="${escape(product.url)}" data-track-event="affiliate_click" data-product-id="${escape(product.id)}" data-placement="home_card" data-page-type="home" target="_blank" rel="sponsored noopener noreferrer"><span class="cta-long">${shopee?'Ver na Shopee':'Ver no Mercado Livre'}</span><span class="cta-short">Ver oferta</span> <span aria-hidden="true">↗</span></a></div></article>`;
+      return `<article class="product${shopee?' product--shopee':''}"><a class="product-photo" href="${escape(product.url)}" data-track-event="affiliate_click" data-product-id="${escape(product.id)}" data-placement="home_card" data-page-type="home" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver ${escape(product.title)} ${shopee?'na Shopee':'no Mercado Livre'}"><img src="${escape(image)}"${responsive} alt="${escape(product.title)}" width="400" height="400" loading="lazy" decoding="async"></a><div class="product-info"><p class="product-type">${escape(product.category)}</p><h3 title="${escape(product.title)}">${escape(title)}</h3><p class="catalogue-price">${product.price>0?money.format(product.price):'Consulte o preço'}${product.price>0?discountBadge:'<span>No anúncio</span>'}</p><a class="product-link${shopee?' product-link--shopee':''}" href="${escape(product.url)}" data-track-event="affiliate_click" data-product-id="${escape(product.id)}" data-placement="home_card" data-page-type="home" target="_blank" rel="sponsored noopener noreferrer"><span class="cta-long">${shopee?'Ver na Shopee':'Ver no Mercado Livre'}</span><span class="cta-short">${shopee?'Shopee':'Mercado Livre'}</span> <span aria-hidden="true">↗</span></a></div></article>`;
     }).join('');
     // Keep the actual image/card nodes when only the unfinished query or feed timestamp changes.
     if(markup!==renderedMarkup){

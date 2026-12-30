@@ -110,6 +110,8 @@
 .coupon-store:hover{filter:brightness(.94)}
 .coupons.sem-ml .coupon-store--ml{display:none}
 .coupons.sem-ml .coupons-stores{grid-template-columns:1fr}
+/* Sem cupom do Mercado Livre no dia, o bloco encolhe para o botão da Shopee: nada de título e aviso ocupando uma tela vazia. */
+.coupons.sem-ml .coupons-head,.coupons.sem-ml .coupons-empty,.coupons.sem-ml .coupons-list{display:none}
 @media(max-width:1000px){.coupons-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.coupons{margin-top:32px;padding-top:26px}.coupons-head{display:block}.coupons-head h3{font-size:28px}.coupons-head p{font-size:11px;margin-top:8px}.coupons-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.coupon{padding:13px 12px 12px}.coupon-off{font-size:22px}.coupon-code{font-size:14px}.coupons-stores{grid-template-columns:1fr}.coupons-more{width:100%}}
 /* Botao da loja nos cards pequenos: uma linha so. */
