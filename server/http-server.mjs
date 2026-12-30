@@ -346,7 +346,13 @@ export function createVpsServer({ distDir, seoHandler, clickHandler, blogClickHa
       }
       if (!['GET', 'HEAD'].includes(req.method)) return failure(405, { Allow: 'GET, HEAD', Connection: 'close' });
       if (hasBody(req)) return failure(400, { Connection: 'close' });
-      if (route === '/grupos') return groupsResponse(req.method, groupsPage);
+      if (route === '/grupos') {
+        // 29/12/2026 (Max): quem toca no link divulgado nos grupos vai direto para o convite, sem carregar a página.
+        // A página de entrada continua só para o tráfego de anúncio (fbclid ou utm_) e para ?pagina=1.
+        const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?') + 1) : '';
+        if (!/(?:^|&)(?:fbclid|utm_[a-z]+|pagina)=/.test(query)) return failure(302, { Location: GROUP_INVITE });
+        return groupsResponse(req.method, groupsPage);
+      }
       if (route === '/grupos/' || route === '/grupo' || route === '/grupo/') {
         const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
         return failure(301, { Location: '/grupos' + query });

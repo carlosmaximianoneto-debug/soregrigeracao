@@ -48,8 +48,26 @@ test('/grupos responde HTML e os apelidos redirecionam preservando UTM', async t
     assert.equal(moved.headers.get('location'), '/grupos?utm_source=ig');
   }
   assert.equal((await fetch(base + '/grupos', { method: 'POST' })).status, 405);
-  const head = await fetch(base + '/grupos', { method: 'HEAD' });
+  const head = await fetch(base + '/grupos?fbclid=abc', { method: 'HEAD' });
   assert.equal(head.status, 200);
+});
+
+test('/grupos sem marca de anúncio vai direto para o convite, sem carregar a página', async t => {
+  const base = await start(t);
+  for (const method of ['GET', 'HEAD']) {
+    for (const url of ['/grupos', '/grupos?x=1', '/grupos?ref=utm_source']) {
+      const direct = await fetch(base + url, { method, redirect: 'manual' });
+      assert.equal(direct.status, 302);
+      assert.equal(direct.headers.get('location'), GROUP_INVITE);
+      assert.equal(direct.headers.get('cache-control'), 'no-store');
+      assert.equal(await direct.text(), '');
+    }
+  }
+  for (const url of ['/grupos?fbclid=abc', '/grupos?a=1&utm_campaign=x', '/grupos?pagina=1']) {
+    const page = await fetch(base + url, { redirect: 'manual' });
+    assert.equal(page.status, 200);
+    assert.ok((await page.text()).includes(GROUP_INVITE));
+  }
 });
 
 const ids = [...GROUPS_PAGE_HTML.matchAll(/<img src="[^"]*produto_(\d+)\.jpg/g)].map(match => Number(match[1]));
