@@ -3,7 +3,7 @@ FROM node:22-bookworm-slim@sha256:9f0dde62d10e7ff7a310ecaebd66225f6b46c17e6cb778
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
-COPY index.html site-clicks.js styles.css mobile-refinements.css carousel.css floating-join.css tema.css seo-pages.css ./
+COPY index.html site-clicks.js styles.css mobile-refinements.css carousel.css floating-join.css seo-pages.css ./
 COPY blog-clicks.js blog.css ./
 COPY catalogue.js categories.js catalogue-images.js carousel.js site-identity.mjs ./
 COPY privacidade/index.html ./privacidade/index.html

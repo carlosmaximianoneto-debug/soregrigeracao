@@ -24,10 +24,10 @@ test('no celular a vitrine é uma fileira só e o convite fica em barra fixa', a
   assert.match(join, /body\{padding-bottom:calc\(64px \+ env\(safe-area-inset-bottom\)\)\}/);
 });
 
-test('o tema novo carrega por último e está na lista de arquivos servidos', async () => {
-  assert.match(html, /href="floating-join\.css"><link rel="stylesheet" href="tema\.css">/);
-  for (const file of ['server/http-server.mjs', 'scripts/build-site.mjs']) assert.ok((await read(file)).includes("'tema.css'"), file);
-  const tema = await read('tema.css');
+test('o tema novo fica no último arquivo de estilo, sem mexer na definição do servidor', async () => {
+  assert.ok(!html.includes('tema.css'));
+  assert.ok(html.indexOf('floating-join.css') > html.indexOf('mobile-refinements.css'));
+  const tema = await read('floating-join.css');
   assert.match(tema, /\.hero-band,\.hero\{background:var\(--ice\)/);
   assert.match(tema, /\.catalogue-discount\{position:absolute/);
 });
