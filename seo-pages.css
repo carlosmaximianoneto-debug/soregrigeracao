@@ -90,3 +90,16 @@
 .not-found .group-join{max-width:720px}
 .not-found .not-found-button{display:inline-flex;max-width:420px;margin-top:26px}
 @media(max-width:640px){.breadcrumbs li:last-child:before{margin-right:8px}.card-price{min-height:48px;align-content:flex-start}.not-found .collection-heading{padding-top:24px}}
+/* Tema 2027 (30/12/2026, Max): mesma linguagem da página inicial. Topo em azul-gelo, foto em azulejo claro, preço em letra de etiqueta e desconto em selo. */
+body{background:#fff}
+.site-header{background:var(--ice);color:var(--navy)}
+.brand svg{color:var(--navy)}
+.brand small{color:#1d4a57}
+h1{letter-spacing:-.02em}
+.product-card{position:relative;border:0;border-radius:0;background:transparent;overflow:visible}
+.product-image,.detail-photo{background:#eef6f8;border:0;border-radius:14px}
+.product-image img,.detail-photo img{mix-blend-mode:multiply}
+.card-price strong,.price-reference strong{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;letter-spacing:0}
+.card-price strong{font-size:28px;line-height:1}
+.price-reference strong{font-size:44px;line-height:1}
+.product-card .card-off{position:absolute;top:10px;left:10px;margin:0;padding:4px 8px 5px;border-radius:6px;background:#d23c0c;color:#fff;font:700 16px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;transform:rotate(-4deg);box-shadow:0 2px 0 #10232d}

@@ -13,7 +13,7 @@ export const PUBLIC_FILES = Object.freeze([
   'catalogue.js', 'categories.js', 'catalogue-images.js', 'carousel.js', 'seo-pages.css',
   'assets/produto_149.jpg', 'assets/produto_263.jpg',
   'assets/produto_1980.jpg', 'assets/produto_2164.jpg',
-  'floating-join.css', 'assets/favicon.svg', 'assets/favicon.ico',
+  'floating-join.css', 'tema.css', 'assets/favicon.svg', 'assets/favicon.ico',
   'assets/apple-touch-icon.png', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/compartilhamento.png',
 ]);
 

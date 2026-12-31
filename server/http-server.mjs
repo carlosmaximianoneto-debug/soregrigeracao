@@ -13,7 +13,7 @@ const MAX_STATIC_BYTES = 10 * 1024 * 1024;
 export const PUBLIC_FILES = Object.freeze([
   ...BLOG_COVER_FILES, ...FONT_FILES,
   'index.html', 'site-config.js', 'site-clicks.js', 'blog-clicks.js', 'blog.css', 'privacidade/index.html', 'nova-senha/index.html',
-  'styles.css', 'mobile-refinements.css', 'carousel.css', 'floating-join.css', 'seo-pages.css',
+  'styles.css', 'mobile-refinements.css', 'carousel.css', 'floating-join.css', 'tema.css', 'seo-pages.css',
   'catalogue.js', 'categories.js', 'catalogue-images.js', 'carousel.js',
   'assets/produto_149.jpg', 'assets/produto_263.jpg', 'assets/produto_1980.jpg', 'assets/produto_2164.jpg',
   'assets/favicon.svg', 'assets/favicon.ico', 'assets/apple-touch-icon.png',
