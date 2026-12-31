@@ -182,3 +182,31 @@ body:has(.hero){background:var(--paper)}
 .products[aria-busy="true"]:empty{min-height:2600px}
 @media(max-width:1000px){.products[aria-busy="true"]:empty{min-height:3600px}}
 @media(max-width:700px){.products[aria-busy="true"]:empty{min-height:5300px}}
+/* 30/12/2026 (Max): primeira tela com mais oferta. Atalhos por ferramenta no topo e, no celular, a vitrine de descontos vira uma fileira só. */
+.hero-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.hero-shortcuts a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #3d5b67;border-radius:999px;color:#e6eff0;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.hero-shortcuts a:hover{border-color:var(--ice);color:var(--ice)}
+.hero-shortcuts a:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+@media(max-width:700px){
+.hero{padding-block:22px 20px}
+.hero h1{font-size:clamp(32px,9vw,40px)}
+.hero-copy>p:not(.join-note){margin-top:8px}
+.hero-join{margin-top:14px}
+.hero-shortcuts{flex-wrap:nowrap;overflow-x:auto;margin:16px -20px 0;padding:0 20px 4px;scrollbar-width:none}
+.hero-shortcuts::-webkit-scrollbar{display:none}
+.deals{padding-block:24px 30px}
+.deals-head{margin-bottom:14px}
+.deals-head h2{font-size:28px}
+.deals-head p{display:none}
+.deals-layout{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:0 20px 6px;scroll-padding-inline:20px}
+.deals-list{display:contents}
+.deal-top,.deals-list .deal{flex:0 0 42%;min-width:160px;scroll-snap-align:start}
+.deal-top .deal-photo{height:130px;padding:12px}
+.deal-top .deal-body{padding:14px 15px 16px;gap:8px}
+.deal-top .deal-off{font-size:16px}
+.deal-top .deal-off span{font-size:26px}
+.deal-top .deal-off .flame{width:22px;height:22px}
+.deal-top h3{font-size:12px;-webkit-line-clamp:2}
+.deal-top .deal-price strong{font-size:16px}
+.deal-top .deal-cta{min-height:40px;font-size:12px}
+}
